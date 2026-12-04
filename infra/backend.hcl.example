@@ -1,0 +1,6 @@
+# Copy to backend.hcl (not committed) and fill in your own bucket name.
+bucket       = "opsbrief-tfstate-REPLACE-WITH-YOUR-ACCOUNT-ID"
+key          = "opsbrief/terraform.tfstate"
+region       = "eu-west-1"
+encrypt      = true
+use_lockfile = true

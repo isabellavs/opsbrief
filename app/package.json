@@ -1,0 +1,25 @@
+{
+  "name": "opsbrief",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Morning brief Lambda: collects what needs attention, ranks it, emails it.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.mjs --external:@aws-sdk/*",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "preview": "esbuild scripts/preview.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/opsbrief/preview.mjs --external:@aws-sdk/* --log-level=warning && node node_modules/.cache/opsbrief/preview.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1184.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

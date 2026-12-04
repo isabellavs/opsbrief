@@ -1,0 +1,29 @@
+# Node
+node_modules/
+app/dist/
+coverage/
+
+# Terraform: state, plans, local config and build output never go in git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+infra/build/
+
+# Secrets and local environment
+.env
+.env.*
+.envrc.local
+*.pem
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
