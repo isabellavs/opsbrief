@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (not committed) and fill in.
+from_address = "you@example.com"
+to_address   = "you@example.com"
+
+# Optional overrides
+# aws_region          = "eu-west-1"
+# schedule_expression = "cron(30 7 ? * MON-FRI *)"
+# schedule_timezone   = "Africa/Johannesburg"
+# enable_demo_source  = true
+# monthly_budget_usd  = 5
