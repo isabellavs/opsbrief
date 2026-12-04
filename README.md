@@ -64,14 +64,29 @@ An account-wide AWS Budget alerts at 80% of US$5 (actual) and 100% (forecast).
 
 ## Security
 
-- No credentials in the repository. Local settings live in `terraform.tfvars` and `backend.hcl`, both git-ignored; examples are committed instead.
+- No credentials in the repository. Local settings live in `.envrc.local`, `terraform.tfvars` and `backend.hcl`, all git-ignored; examples are committed instead.
+- Three layers stop a deploy into the wrong AWS account: direnv clears inherited credentials, Terraform's `allowed_account_ids`, and a `make` account check.
 - Terraform state is stored in a versioned, private S3 bucket with native S3 locking.
 - Third-party tokens (GitHub, from session 3) are kept in Secrets Manager and read at run time.
 - CI runs with read-only repository permissions.
 
 ## Getting started
 
-You need: an AWS account you own, the AWS CLI v2 signed in to it, Terraform 1.10 or later, Node.js 22 or later, and `make`.
+You need: an AWS account you own, the AWS CLI v2 with a profile for that account, [direnv](https://direnv.net), Terraform 1.10 or later, Node.js 22 or later, and `make`.
+
+### Keeping it separate from other AWS accounts
+
+The repo's `.envrc` makes sure nothing here can touch another account, such as an employer's, even when the shell is set up for one:
+
+- On entering the directory, direnv clears any AWS keys, session tokens and `AWS_PROFILE` already in the shell, then loads your personal profile from `.envrc.local` (git-ignored). Leaving the directory restores the previous settings.
+- Terraform's AWS provider only accepts the account in `OPSBRIEF_ACCOUNT_ID` (`allowed_account_ids`), and stops otherwise.
+- Every `make` target that talks to AWS first checks `aws sts get-caller-identity` against that same account.
+
+```sh
+cp .envrc.local.example .envrc.local   # set AWS_PROFILE and OPSBRIEF_ACCOUNT_ID
+direnv allow
+make check-account
+```
 
 **1. Try it locally (no AWS):**
 
@@ -81,11 +96,11 @@ make test
 make preview
 ```
 
-**2. Create a bucket for Terraform state (once):**
+**2. Create a bucket for Terraform state (once, inside the repo so direnv is active):**
 
 ```sh
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-BUCKET="opsbrief-tfstate-${ACCOUNT_ID}"
+make check-account
+BUCKET="opsbrief-tfstate-${OPSBRIEF_ACCOUNT_ID}"
 aws s3api create-bucket --bucket "$BUCKET" --region eu-west-1 \
   --create-bucket-configuration LocationConstraint=eu-west-1
 aws s3api put-bucket-versioning --bucket "$BUCKET" \
@@ -136,6 +151,7 @@ app/
   test/               unit tests (Vitest)
 infra/                Terraform: Lambda, schedule, IAM, SES, budget
 .github/workflows/    CI: typecheck, tests, build, terraform fmt and validate
+.envrc                direnv: pins this repo to your personal AWS account
 ```
 
 ## Roadmap

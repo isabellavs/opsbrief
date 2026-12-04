@@ -1,0 +1,14 @@
+# Copy to .envrc.local (git-ignored), fill in, then run: direnv allow
+
+# A profile in ~/.aws/config that signs in to your PERSONAL account,
+# e.g. created with: aws configure sso --profile personal
+export AWS_PROFILE="personal"
+
+# Your personal account ID. Terraform and make refuse to run against any other.
+export OPSBRIEF_ACCOUNT_ID="123456789012"
+
+# Optional: commit with your personal identity in this repo only.
+# export GIT_AUTHOR_NAME="Your Name"
+# export GIT_AUTHOR_EMAIL="you@personal.example"
+# export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+# export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"

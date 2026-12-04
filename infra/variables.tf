@@ -4,6 +4,16 @@ variable "aws_region" {
   default     = "eu-west-1"
 }
 
+variable "allowed_account_ids" {
+  description = "The only AWS account(s) Terraform may change. Set by .envrc from OPSBRIEF_ACCOUNT_ID."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.allowed_account_ids) > 0 && alltrue([for id in var.allowed_account_ids : can(regex("^[0-9]{12}$", id))])
+    error_message = "allowed_account_ids must list 12-digit AWS account IDs. Set OPSBRIEF_ACCOUNT_ID in .envrc.local and run direnv allow."
+  }
+}
+
 variable "from_address" {
   description = "Address the brief is sent from. Must be verified in SES."
   type        = string
